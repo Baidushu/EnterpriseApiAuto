@@ -1,0 +1,34 @@
+# 定义流水线的三个阶段：编译 -> 执行 -> 报告
+stages:
+  - build
+  - test
+  - report
+
+# 基础镜像，后续所有任务默认都用这个
+image: maven:3.8.4-openjdk-17-slim
+
+# 任务 1：编译（确保代码没语法错误）
+job_compile:
+  stage: build
+  script:
+    - mvn clean compile
+
+# 任务 2：执行测试（最核心的环节）
+job_test:
+  stage: test
+  script:
+    - mvn test -Denv=qa  # 这里可以根据需要改成 dev 或 prod
+  artifacts:
+    when: always
+    paths:
+      - target/allure-results/  # 这一步非常关键：保留测试结果供下一步生成报告
+    expire_in: 1 day
+
+# 任务 3：生成 Allure 报告（战报展示）
+job_gen_report:
+  stage: report
+  script:
+    - mvn allure:report
+  artifacts:
+    paths:
+      - target/site/allure-maven-plugin/
