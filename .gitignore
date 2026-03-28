@@ -44,3 +44,7 @@ target/
 logs/
 # 敏感配置建议脱敏
 src/main/resources/application.properties
+
+# 本地生成
+cp.txt
+.claude/

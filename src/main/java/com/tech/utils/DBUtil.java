@@ -6,6 +6,15 @@ import java.util.Map;
 
 public class DBUtil {
 
+    /** 无库或凭证未配时返回 false，便于用例跳过 DB 断言与清理 */
+    public static boolean isAvailable() {
+        try (Connection ignored = getConnection()) {
+            return true;
+        } catch (SQLException e) {
+            return false;
+        }
+    }
+
     // 1. 获取连接：去 application.properties 拿钥匙开门
     public static Connection getConnection() throws SQLException {
         String url = ConfigReader.getProperty("db.url");
@@ -22,8 +31,7 @@ public class DBUtil {
             stmt.execute(sql);
             System.out.println("✅ [DBUtil] SQL 执行成功！");
         } catch (SQLException e) {
-            System.err.println("❌ [DBUtil] SQL 执行失败！请检查表结构或数据库连接。");
-            e.printStackTrace();
+            throw new RuntimeException("[DBUtil] SQL 执行失败: " + sql, e);
         }
     }
 
@@ -45,14 +53,13 @@ public class DBUtil {
                     result.put("petId", rs.getInt("petId"));
                     result.put("quantity", rs.getInt("quantity"));
                     result.put("status", rs.getString("status"));
-                    System.out.println("🎯 [DBUtil] 查询成功，库中 quantity 为: " + rs.getInt("quantity"));
+                    System.out.println("🎯 [DBUtil] 查询成功，库中 quantity 为: " + result.get("quantity"));
                 } else {
                     System.err.println("⚠️ [DBUtil] 警告：数据库中找不到 ID 为 " + orderId + " 的记录！这就是导致 null 的原因。");
                 }
             }
         } catch (SQLException e) {
-            System.err.println("❌ [DBUtil] 查询过程中发生异常。");
-            e.printStackTrace();
+            throw new RuntimeException("[DBUtil] 查询 orderId=" + orderId + " 时发生异常", e);
         }
         return result;
     }

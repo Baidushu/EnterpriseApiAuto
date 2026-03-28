@@ -8,19 +8,23 @@ public class ConfigReader {
     private static Properties props = new Properties();
 
     static {
-        try {
-            // 1. 加载默认配置文件
-            InputStream is = ConfigReader.class.getClassLoader().getResourceAsStream("application.properties");
+        try (InputStream is = ConfigReader.class.getClassLoader().getResourceAsStream("application.properties")) {
             props.load(is);
         } catch (IOException e) {
-            e.printStackTrace();
+            throw new RuntimeException("无法加载配置文件 application.properties", e);
         }
     }
 
     public static String getProperty(String key) {
-        // 【核心修改点】：先去系统变量（命令行 -D）里找，找不到再去配置文件里找
-        // 这样你执行 mvn test -Denv=prod 时，代码会优先拿 prod
+        // 优先级：JVM -D 参数 > 环境变量 > 配置文件
         String systemValue = System.getProperty(key);
-        return (systemValue != null) ? systemValue : props.getProperty(key);
+        if (systemValue != null) return systemValue;
+
+        // 支持敏感配置从环境变量读取，key 转大写下划线格式，如 db.password -> DB_PASSWORD
+        String envKey = key.toUpperCase().replace(".", "_");
+        String envValue = System.getenv(envKey);
+        if (envValue != null) return envValue;
+
+        return props.getProperty(key);
     }
 }

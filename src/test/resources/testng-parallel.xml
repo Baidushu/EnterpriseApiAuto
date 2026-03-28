@@ -1,0 +1,12 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd" >
+<!-- 并行跑类级用例：验证重试/上下文等与多线程共存（方法级依赖链仍建议保持串行） -->
+<suite name="并行类级" parallel="classes" thread-count="4">
+    <listeners>
+        <listener class-name="com.tech.utils.RetryCleanupListener"/>
+    </listeners>
+    <test name="并行回归">
+        <packages>
+            <package name="com.tech.testcases.*" />
+        </packages>
+    </test>
+</suite>

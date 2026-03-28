@@ -1,5 +1,5 @@
 # 1. 环境准备：拉取一个自带 Java 17 的 Maven 镜像
-FROM maven:3.8.4-openjdk-17-slim
+FROM maven:3.8.4-openjdk-11-slim
 
 # 2. 建立地盘：在镜像里创建一个叫 /app 的文件夹
 WORKDIR /app
